@@ -41,6 +41,7 @@ OWNER_REGISTRY = {
     'fred':     {'mentions': ['@Fred Steger'],    'display': 'Fred',      'team': 'us',      'color': ('#e2e8f0', '#334155')},
     'jiangtian':{'mentions': ['@Jiangtian Hou'], 'display': 'Joey',      'team': 'us',      'color': ('#d1fae5', '#065f46')},
     'chenglim': {'mentions': ['@Cheng Lim'],      'display': 'Cheng Lim', 'team': 'us',      'color': ('#ede9fe', '#5b21b6')},
+    'binmax':   {'mentions': ['@binmax huang'],   'display': 'Binmax',    'team': 'us'},
 }
 
 # 兼容导出（供现有 import 使用，勿手动编辑）
