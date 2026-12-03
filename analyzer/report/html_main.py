@@ -27,6 +27,7 @@ def generate_html_report(
     nav_links=None,
     daily_stats_href=None,
     favicon_href='favicon.svg',
+    show_schedule_filter=True,
 ):
     """
     生成 HTML 格式的分析报告
@@ -436,6 +437,9 @@ def generate_html_report(
             <button class="sort-btn" data-sort="count-asc" onclick="sortSections('count-asc')">未处理数量 ↑</button>
         </div>
 
+"""
+    if show_schedule_filter:
+        html += """
         <div class="schedule-bar">
             <span class="filter-label">排期状态:</span>
             <button class="filter-btn active" data-schedule="all" onclick="filterSchedule('all')">全部</button>
@@ -443,7 +447,9 @@ def generate_html_report(
             <button class="filter-btn" data-schedule="scheduled-processed" onclick="filterSchedule('scheduled-processed')">排期已处理</button>
             <button class="filter-btn" data-schedule="unscheduled" onclick="filterSchedule('unscheduled')">未排期</button>
         </div>
+"""
 
+    html += f"""
         <div class="owner-bar">
             <span class="filter-label">筛选人员:</span>
             {filter_buttons}

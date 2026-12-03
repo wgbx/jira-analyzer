@@ -43,6 +43,7 @@ jobs:
           JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
           JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
           CI: true
+          HIDE_SCHEDULE_FILTER: '1'
         run: npm start
 
       - name: 上传报告产物

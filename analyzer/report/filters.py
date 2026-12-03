@@ -185,7 +185,7 @@ def _build_filter_js(visible_owners, show_unassigned):
         }
 
         function filterSchedule(filter, options = {}) {
-            if (!VALID_SCHEDULES.includes(filter)) return;
+            if (!VALID_SCHEDULES.includes(filter) || !document.querySelector('.schedule-bar')) return;
             currentScheduleFilter = filter;
             applyScheduleFilterUI(filter);
             if (!options.skipApply) {
