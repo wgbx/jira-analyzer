@@ -27,7 +27,7 @@ def generate_html_report(
     nav_links=None,
     daily_stats_href=None,
     favicon_href='favicon.svg',
-    show_schedule_filter=True,
+    show_schedule_status=True,
 ):
     """
     生成 HTML 格式的分析报告
@@ -140,7 +140,7 @@ def generate_html_report(
         }}
         .stats {{
             display: grid;
-            grid-template-columns: repeat(5, 1fr);
+            grid-template-columns: repeat({5 if show_schedule_status else 3}, 1fr);
             gap: 16px;
             margin-bottom: 30px;
         }}
@@ -396,6 +396,9 @@ def generate_html_report(
                 <div class="stat-sublabel">{analysis.get('unprocessed_jira', 0)} 个子任务</div>
                 <div class="stat-team-breakdown">武汉 {team_counts['wuhan']} · 成都 {team_counts['chengdu']} · US {team_counts['us']}</div>
             </div>
+"""
+    if show_schedule_status:
+        html += f"""
             <div class="stat-card">
                 <div class="stat-label">已排期</div>
                 <div class="stat-number scheduled">{analysis.get('scheduled_unprocessed', 0)}</div>
@@ -404,8 +407,8 @@ def generate_html_report(
                 <div class="stat-label">排期已处理</div>
                 <div class="stat-number scheduled-processed">{analysis.get('scheduled_processed', 0)}</div>
             </div>
-        </div>
 """
+    html += '        </div>\n'
 
     # 提醒：所有条目已完成但 Jira 状态仍是活跃的子任务
     stale_tasks = _find_all_done_active_tasks(analysis)
@@ -438,7 +441,7 @@ def generate_html_report(
         </div>
 
 """
-    if show_schedule_filter:
+    if show_schedule_status:
         html += """
         <div class="schedule-bar">
             <span class="filter-label">排期状态:</span>
@@ -456,31 +459,33 @@ def generate_html_report(
         </div>
 """
 
-    # 渲染条目（未处理 + 排期已处理）
     html += '    <div id="task-container" class="task-container">' + "\n"
     has_any_items = False
     if analysis['grouped']:
         for task_key in sorted(analysis['grouped'].keys(), reverse=True):
             task = analysis['grouped'][task_key]
-            display_items = _report_items(task['items'], analysis)
+            display_items = _report_items(
+                task['items'], analysis, include_scheduled_processed=show_schedule_status,
+            )
             if not display_items:
                 continue
             has_any_items = True
 
             unprocessed_count = sum(1 for i in display_items if not i.get('is_processed'))
-            scheduled_unprocessed_count = sum(
-                1 for i in display_items
-                if not i.get('is_processed') and i.get('is_scheduled')
-            )
-            scheduled_done_count = sum(
-                1 for i in display_items if i.get('is_processed') and i.get('is_scheduled')
-            )
             summary_display = task['summary'][:50] + ('...' if len(task['summary']) > 50 else '')
-            count_hint = (
-                f"{unprocessed_count} 未处理 · "
-                f"{scheduled_unprocessed_count} 已排期 · "
-                f"{scheduled_done_count} 排期已处理"
-            )
+            count_hint = f"{unprocessed_count} 未处理"
+            if show_schedule_status:
+                scheduled_unprocessed_count = sum(
+                    1 for i in display_items
+                    if not i.get('is_processed') and i.get('is_scheduled')
+                )
+                scheduled_done_count = sum(
+                    1 for i in display_items if i.get('is_processed') and i.get('is_scheduled')
+                )
+                count_hint += (
+                    f" · {scheduled_unprocessed_count} 已排期 · "
+                    f"{scheduled_done_count} 排期已处理"
+                )
 
             html += f"""
         <div class="task-section" data-key="{task_key}" data-count="{unprocessed_count}">
@@ -492,7 +497,7 @@ def generate_html_report(
             <ul class="item-list">"""
 
             for item in display_items:
-                html += _render_item_li(item)
+                html += _render_item_li(item, show_schedule_tag=show_schedule_status)
 
             html += """
             </ul>

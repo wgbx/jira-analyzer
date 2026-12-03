@@ -183,7 +183,7 @@ def run_analyzer(config=None, *, quiet=False, open_browser=False):
                 label=label,
                 nav_links=_nav_links_for(reports, report_cfg),
                 daily_stats_href=daily_stats_href,
-                show_schedule_filter=os.environ.get('HIDE_SCHEDULE_FILTER') != '1',
+                show_schedule_status=os.environ.get('HIDE_SCHEDULE_STATUS') != '1',
                 favicon_href=favicon_href,
             )
             daily_content = generate_owner_daily_html_report(

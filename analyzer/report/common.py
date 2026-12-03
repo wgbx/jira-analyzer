@@ -202,12 +202,14 @@ def _find_all_done_active_tasks(analysis):
     return results
 
 
-def _report_items(task_items, analysis):
-    """报告中展示：活跃状态下的未处理 + 全部子任务的排期已处理。"""
+def _report_items(task_items, analysis, *, include_scheduled_processed=True):
+    """展示活跃子任务的未处理条目，可附带排期已处理条目。"""
     unprocessed = [
         i for i in task_items
         if _counts_as_unprocessed(i, analysis)
     ]
+    if not include_scheduled_processed:
+        return unprocessed
     processed_scheduled = [
         i for i in task_items
         if i.get('is_processed') and i.get('is_scheduled')
@@ -247,7 +249,7 @@ def _markdown_item_line(item, include_status=False):
     return line + "\n"
 
 
-def _render_item_li(item):
+def _render_item_li(item, *, show_schedule_tag=True):
     """渲染单条列表项 HTML。"""
     owner_tags = ''.join(
         f'<span class="owner-tag owner-{o}">{OWNER_DISPLAY_NAMES.get(o, o)}</span>'
@@ -261,7 +263,7 @@ def _render_item_li(item):
     release_label = item.get('scheduled_release') or ''
     scheduled_tag = (
         f'<span class="scheduled-tag">{release_label}</span>'
-        if is_scheduled and release_label
+        if show_schedule_tag and is_scheduled and release_label
         else ''
     )
     status_tag = ''
